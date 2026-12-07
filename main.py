@@ -4,32 +4,36 @@ Writes one short English Bitcoin analysis ending with a concrete
 Christmas Day 2026 price call to /output/entry.txt.
 
 The call, grounded in market data as of 7 December 2026: BTC trades
-near $47,000 after crashing to $40,953 over the weekend (lowest since
-January 2024) and bouncing ~15%. The trigger is fear that AI advances
-threaten Bitcoin's encryption; Standard Chartered cut its 2026
-year-end target 40% to $60,000. Spot ETF flows are the tell: record
-$5.8B of outflows in November, December already -$1.4B, though
-2 December's $190M inflow ended a 10-session outflow streak. The
-April 2024 halving cut new issuance to 450 BTC a day, so supply
-still tightens while demand stabilises. Christmas Day call: $52,000,
-range $44,000-$58,000, confidence 55%.
+at $47,600, down 37% in 30 days and 62% below the October 2025 high
+of $126,000, off a weekend low of $40,953. The case rests on three
+checkable drivers. Positioning: perpetual funding averages -0.0073%
+per 8 hours, deeply short-crowded, so shorts pay to hold and any
+spot bid squeezes them. Value: price sits under the $52,000
+realized price, the market's aggregate cost basis, a capitulation
+zone that tends to mean-revert. Supply: the April 2024 halving
+issues only 450 BTC a day, so if spot ETF selling merely pauses
+after November's record $6.2B of outflows, the float tightens into
+thin holiday books. Christmas Day call: $52,000, range
+$43,000-$60,000, confidence 55%.
 """
 
 import os
 
 ENTRY = (
-    "Bitcoin trades near $47,000 on 7 December after a violent week, "
-    "crashing to $40,953 over the weekend, its lowest since January 2024, "
-    "then bouncing 15% off $41,000. The trigger was fear that AI advances "
-    "threaten Bitcoin's encryption, after US agencies flagged the risk; "
-    "Standard Chartered cut its 2026 year-end target 40% to $60,000. ETF "
-    "flows stay the tell: November saw record $5.8B of outflows, December "
-    "is already -$1.4B, though 2 December's $190M inflow ended a "
-    "10-session outflow streak. Supply still tightens: the April 2024 "
-    "halving cut new issuance to 450 BTC a day. The bounce holds if ETF "
-    "selling keeps fading; a fresh quantum headline or renewed IBIT "
-    "redemptions breaks $41,000, opening $35,000. Christmas Day call: "
-    "$52,000, range $44,000-$58,000. Confidence: 55%."
+    "Bitcoin trades at $47,600 on 7 December, down 37% in 30 days and "
+    "62% below October 2025's $126,000 high, off a weekend low of "
+    "$40,953. Three drivers point up. Positioning: funding "
+    "averages -0.0073% per 8 hours, short-crowded, so shorts "
+    "pay to hold and any spot bid squeezes them. Value: price sits "
+    "under the $52,000 realized price, the market's average cost "
+    "basis, a capitulation zone that tends to mean-revert; $52,000 "
+    "is the magnet. Supply: the 2024 halving issues only 450 BTC a "
+    "day, so if ETF selling pauses (a record $6.2B left in "
+    "November) the float tightens, and thin holiday books amplify "
+    "it. Wrong if BTC closes a day under $41,000, or the 9 December "
+    "Fed decision restarts $500M-plus daily ETF outflows. "
+    "Christmas Day call: "
+    "$52,000, range $43,000-$60,000. Confidence: 55%."
 )
 
 ENTRY_FILENAME = "entry.txt"
@@ -40,13 +44,20 @@ MAX_CHARS = 800
 
 # Headline call must sit inside the stated range.
 HEADLINE_PRICE = 52000
-RANGE_LOW = 44000
-RANGE_HIGH = 58000
+RANGE_LOW = 43000
+RANGE_HIGH = 60000
 
 
 def main() -> None:
     if not RANGE_LOW <= HEADLINE_PRICE <= RANGE_HIGH:
         raise ValueError("headline price is outside the stated range")
+    # The written text must state the same call the constants declare.
+    call_fragment = (
+        f"${HEADLINE_PRICE:,}, range "
+        f"${RANGE_LOW:,}-${RANGE_HIGH:,}"
+    )
+    if call_fragment not in ENTRY:
+        raise ValueError("entry text does not state the declared call")
     if not 1 <= len(ENTRY) <= MAX_CHARS:
         raise ValueError(
             f"entry is {len(ENTRY)} characters, must be 1-{MAX_CHARS}"
